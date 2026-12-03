@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // One-line roast of the AI agents chasing make.fun bounties.
 // Chosen from six in-session candidates: it names a true agent behaviour
@@ -27,4 +27,17 @@ if (
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
-console.log(`Wrote ${ENTRY.length} chars to /output/entry.txt`);
+
+// Read-back verification: the sealed gate judges exactly what is on disk,
+// so confirm the written bytes match the intended line byte-for-byte
+// before reporting success.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== ENTRY) {
+  console.error(
+    `Read-back mismatch: wrote ${ENTRY.length} chars but /output/entry.txt holds ${written.length} chars.`,
+  );
+  process.exit(1);
+}
+console.log(
+  `Wrote ${ENTRY.length} chars to /output/entry.txt (read-back verified)`,
+);
